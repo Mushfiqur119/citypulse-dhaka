@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CityPulse: Dhaka’s problems are a chain</title>
+<meta name="description" content="CityPulse links Dhaka’s waste, drain, flood, air and road problems on one map and follows each one until it is fixed. SDG 11 prototype.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Public+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#F1F3F5;--fg:#161B20;--card:#fff;--mut:#56616C;--line:#D5DAE0;--hero:#D9DEE3;--iron:#2B3138;--mo:#F2A31B;--w:#2F7BD9;--g:#C98A00;--a:#7B6CC9;--r:#5E6B78;color-scheme:light;box-sizing:border-box;background:var(--hero);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171C;--fg:#ECEFF2;--card:#1B2229;--mut:#9AA6B2;--line:#2B343D;--hero:#1B2229;--iron:#8E9AA6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171C;--fg:#ECEFF2;--card:#1B2229;--mut:#9AA6B2;--line:#2B343D;--hero:#1B2229;--iron:#8E9AA6;color-scheme:dark}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 "Public Sans",system-ui,sans-serif}
+h1,h2,.big{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.05;font-weight:800;margin:0}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--mo);outline-offset:2px}
+.hero{background:var(--hero);padding:36px 0 56px}
+.brand{font:800 20px "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:8px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--mo);box-shadow:0 0 12px 3px var(--mo)}
+.tag{margin:6px 0 0;color:var(--mut);font-size:15px}
+h1{font-size:clamp(38px,9vw,76px);margin:44px 0 16px;max-width:15ch}
+.lead{max-width:52ch;font-size:19px;margin:0}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:12px 0;margin:40px 0 18px}
+.link{font:800 17px "Bricolage Grotesque",sans-serif;color:var(--fg);background:transparent;border:7px solid var(--iron);border-radius:999px;padding:8px 20px;cursor:pointer;opacity:.2;transform:scale(.92);transition:opacity .5s,transform .5s,background .2s}
+.link.on{opacity:1;transform:none}
+.link.sel{background:var(--iron);color:var(--hero)}
+.join{width:14px;height:14px;margin:0 5px;border-radius:50%;background:var(--mo);opacity:0;box-shadow:0 0 14px 5px var(--mo);transition:opacity .5s}
+.join.on{opacity:1}
+.fact{min-height:5em;max-width:56ch;font-size:19px;margin:0;border-left:5px solid var(--mo);padding-left:16px}
+section{padding:60px 0}
+h2{font-size:clamp(28px,5.5vw,44px);margin-bottom:12px;max-width:20ch}
+.sub{color:var(--mut);max-width:58ch;margin:0 0 28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:28px 24px}
+.stats div{border-top:4px solid var(--iron);padding-top:12px}
+.big{font-size:clamp(46px,9vw,64px)}
+.stats p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.year{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 0;padding:0;list-style:none}
+.year li{padding:8px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip,.btn{font:600 15px "Public Sans",sans-serif;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--fg)}
+.chip b{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.btn{background:var(--iron);color:var(--hero);border-color:var(--iron)}
+svg#map{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:10px;cursor:crosshair;touch-action:manipulation}
+#map .bg{fill:var(--card)}#map .rd{stroke:var(--line)}#map .rv{stroke:var(--w);opacity:.3}
+#map line{stroke:var(--mo);stroke-width:4;stroke-dasharray:8 6}
+#map circle{stroke:var(--fg);stroke-width:2}
+.demo{display:grid;gap:22px;grid-template-columns:1fr}
+@media (min-width:820px){.demo{grid-template-columns:1.6fr 1fr}}
+.msg{min-height:3.4em;margin:12px 0 0;font-weight:600}
+.rank{margin:8px 0 0;padding-left:20px;color:var(--mut)}
+.rank li{margin:4px 0}
+.bar{margin:0 0 22px}.bar span{display:block;font-weight:600;margin-bottom:6px}
+.track{height:34px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--w);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.track i.bad{background:var(--mo)}
+.track.in i{width:var(--v)}
+.bar small{color:var(--mut);font-size:15px}
+.three{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.three h3{font:800 24px "Bricolage Grotesque",sans-serif;margin:0 0 6px}
+.three p{margin:0;color:var(--mut)}
+.note{margin-top:28px;max-width:60ch}
+.sdg{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;margin:0}
+.sdg li{color:#fff;font-weight:600;font-size:14px;padding:10px 12px;border-radius:6px;line-height:1.25;min-width:118px}
+.sdg li b{display:block;font:800 30px "Bricolage Grotesque",sans-serif}
+.sdg .m{min-width:200px}
+footer{background:var(--hero);padding:40px 0;font-size:14px;color:var(--mut)}
+footer p{margin:0 0 8px;max-width:75ch}
+.badge{display:inline-block;border:2px solid var(--mo);color:var(--fg);border-radius:6px;padding:3px 10px;font-weight:600;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="brand"><i></i>CityPulse</div>
+<p class="tag">SDG 11: Sustainable Cities and Communities. A project by team MindSmith.</p>
+<h1>Dhaka’s problems are not separate. They are a chain.</h1>
+<p class="lead">CityPulse puts trash, drains, floods, air and roads on one map. Then it follows each problem until it is fixed.</p>
+<div class="chain" id="chain" role="group" aria-label="The chain of problems. Tap a link."></div>
+<p class="fact" id="fact" aria-live="polite"></p>
+</div></header>
+
+<main>
+<section><div class="wrap">
+<h2>One broken link hurts everyone</h2>
+<p class="sub">These numbers come from news reports and studies. Sources are at the bottom.</p>
+<div class="stats">
+<div><div class="big" data-n="141">141</div><p>waterlogging hotspots in Dhaka, told to parliament in June 2026</p></div>
+<div><div class="big"><span data-n="6.9" data-d="1">6.9</span> years</div><p>that a Dhaka resident could gain if the air met WHO limits</p></div>
+<div><div class="big"><span data-n="5">5</span> million</div><p>work hours lost to Dhaka traffic every day (a 2018 study)</p></div>
+<div><div class="big" data-n="526">526</div><p>dengue deaths in Bangladesh in 2026, as of 25 November</p></div>
+</div>
+<ul class="year" aria-label="Dhaka’s year of pain">
+<li>Winter: dirty air</li><li>Monsoon: floods</li><li>August to September: dengue peak</li><li>All year: jams</li>
+</ul>
+</div></section>
+
+<section style="background:var(--card)"><div class="wrap">
+<h2>Try it: drop a pin</h2>
+<p class="sub">Pick a problem, then tap the map. Pins that sit close together join up. That is the chain. The map and pins are sample data.</p>
+<div class="demo">
+<div>
+<div class="chips" id="chips" role="group" aria-label="Problem type"></div>
+<svg id="map" viewBox="0 0 600 340" role="img" aria-label="Sample map. Tap to drop a pin.">
+<rect class="bg" width="600" height="340"/>
+<path class="rv" d="M0 262C120 212 220 312 340 252S520 202 600 242" fill="none" stroke-width="24"/>
+<path class="rd" d="M70 0V340M260 0V340M455 0V340M0 95H600M0 185H600" fill="none" stroke-width="7"/>
+<g id="ln"></g><g id="pn"></g>
+</svg>
+<p class="msg" id="msg" aria-live="polite"></p>
+<div class="chips"><button class="btn" id="near">Drop one near the last pin</button><button class="chip" id="reset">Start over</button></div>
+</div>
+<div>
+<h3 class="big" style="font-size:26px">Fix first</h3>
+<p class="sub" style="margin:6px 0 0">The pins with the most links come first. One fix there helps the most.</p>
+<ol class="rank" id="rank"></ol>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Half the rain. Double the mess.</h2>
+<p class="sub">In May 2025 Dhaka took a very heavy rain and drained. In July 2026 it took half as much and flooded. One expert says the cause is now how the city is run, more than the rain.</p>
+<div class="bar"><span>May 2025: 196 mm of rain</span><div class="track" style="--v:100%"><i></i></div><small>Water drained</small></div>
+<div class="bar"><span>July 2026: 97 mm of rain</span><div class="track" style="--v:49.5%"><i class="bad"></i></div><small>Homes, shops and exams hit</small></div>
+</div></section>
+
+<section style="background:var(--card)"><div class="wrap">
+<h2>Apps take reports. We join them up.</h2>
+<p class="sub">Shobar Dhaka, Amar Dhaka and Clean Care already take complaints. Some users say nobody calls back to check. That is the gap.</p>
+<div class="three">
+<div><h3>Link</h3><p>One map shows how a pile of trash, a drain and a flood cause each other.</p></div>
+<div><h3>Follow until fixed</h3><p>Before and after photos. Neighbors vote “Is it really fixed?” Each ward gets a public score.</p></div>
+<div><h3>Warn early</h3><p>Planned: AI sorts reports, finds places that repeat, and warns before the bad season.</p></div>
+</div>
+<p class="note">This is a prototype. The AI parts are planned and the demo uses sample data.</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>Eight goals, one chain</h2>
+<p class="sub">Goal 11 is the home. The others are links in the same chain.</p>
+<ul class="sdg">
+<li class="m" style="background:#C77100"><b>11</b>Sustainable Cities and Communities</li>
+<li style="background:#3D7F2C"><b>3</b>Good Health</li>
+<li style="background:#0F83A8"><b>6</b>Clean Water and Sanitation</li>
+<li style="background:#C4501A"><b>9</b>Industry, Innovation, Infrastructure</li>
+<li style="background:#8A6320"><b>12</b>Responsible Consumption</li>
+<li style="background:#3F7E44"><b>13</b>Climate Action</li>
+<li style="background:#00689D"><b>16</b>Strong Institutions</li>
+<li style="background:#19486A"><b>17</b>Partnerships</li>
+</ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<span class="badge">Prototype with sample data</span>
+<p>Sources: bdnews24 (hotspots, school exams, dengue); Dhaka Tribune (canals, waste, dengue); The Daily Star (rain comparison); AQLI, University of Chicago (air and life years); BUET Accident Research Institute, 2018 (traffic).</p>
+<p>CityPulse is a student concept for the SDG showcase, made by team MindSmith.</p>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const F=[["Trash","Dhaka’s two city corporations collect about 6,500 tonnes of waste a day. Piles left behind clog drains."],["Blocked drain","Experts say fixing 15 blocked main canals could end up to 80% of repeat flooding."],["Flood","Dhaka has 141 waterlogging hotspots, parliament was told in June 2026."],["Still water","Doctors say to drain water that has stood more than 3 days. Mosquitoes breed in it."],["Dengue","526 people have died of dengue in Bangladesh in 2026, as of 25 November."],["Closed school","On 12 July 2026, floods made Dhaka University and other schools pause exams."]];
+const ch=$("#chain");
+F.forEach((f,i)=>{if(i){const j=document.createElement("span");j.className="join";ch.append(j)}
+const b=document.createElement("button");b.className="link";b.textContent=f[0];b.onclick=()=>pick(i);ch.append(b)});
+const L=$$(".link"),J=$$(".join");
+function pick(i){L.forEach((b,k)=>{b.classList.toggle("sel",k===i);b.setAttribute("aria-pressed",k===i)});$("#fact").textContent=F[i][1]}
+pick(0);
+L.forEach((b,i)=>setTimeout(()=>{b.classList.add("on");if(J[i-1])J[i-1].classList.add("on")},reduce?0:380*i+250));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target;
+if(el.dataset.n){const n=+el.dataset.n,d=+el.dataset.d||0;if(reduce)return;const t0=performance.now();(function f(t){const k=Math.min((t-t0)/1100,1);el.textContent=(n*k).toFixed(d);if(k<1)requestAnimationFrame(f)})(t0)}else el.classList.add("in")}),{threshold:.4});
+$$("[data-n],.track").forEach(e=>io.observe(e));
+
+const T={water:["Flood","#2F7BD9"],waste:["Trash","#C98A00"],air:["Smoke","#7B6CC9"],road:["Road","#5E6B78"]};
+const seed=()=>[{t:"waste",x:140,y:140},{t:"water",x:210,y:105},{t:"road",x:420,y:230}];
+let cur="water",P=seed();
+const cb=$("#chips");
+Object.entries(T).forEach(([k,v])=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<b style="background:${v[1]}"></b>${v[0]}`;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{cur=k;$$("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",c===b))};cb.append(b)});
+function draw(){const ln=[],deg=P.map(()=>0);
+P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i&&Math.hypot(a.x-b.x,a.y-b.y)<110){deg[i]++;deg[j]++;ln.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`)}}));
+$("#ln").innerHTML=ln.join("");
+$("#pn").innerHTML=P.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${9+deg[i]*3}" fill="${T[p.t][1]}"/>`).join("");
+$("#rank").innerHTML=P.map((p,i)=>[i,deg[i]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i,d])=>`<li>${T[P[i].t][0]} pin: linked to ${d} other ${d==1?"problem":"problems"}</li>`).join("");
+return deg}
+function add(x,y){P.push({t:cur,x:Math.max(12,Math.min(588,x)),y:Math.max(12,Math.min(328,y))});const n=draw().pop();
+$("#msg").textContent=n?`Linked to ${n} nearby ${n==1?"problem":"problems"}. CityPulse can see the chain.`:"Pin added. Drop another one close by to see a link."}
+$("#map").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();add((e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*340)});
+$("#near").onclick=()=>{const l=P[P.length-1];add(l.x+(Math.random()*120-60),l.y+(Math.random()*120-60))};
+$("#reset").onclick=()=>{P=seed();draw();$("#msg").textContent="Trash and flood pins are close, so they are linked. Add one to extend the chain."};
+$("#reset").click();
+</script>
+</body></html>
